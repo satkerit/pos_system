@@ -21,24 +21,7 @@ class DatabaseSeeder extends Seeder
         $managerRole = Role::create(['name' => 'Manager']);
         $cashierRole = Role::create(['name' => 'Cashier']);
 
-        // 2. Outlets
-        $outlet1 = Outlet::create([
-            'owner_id' => 1, // Will be assigned to owner user
-            'name' => 'Moka Central Jakarta',
-            'slug' => 'moka-central-jakarta',
-            'address' => 'Jl. Sudirman No. 123, Jakarta Pusat',
-            'phone' => '021-123456',
-        ]);
-
-        $outlet2 = Outlet::create([
-            'owner_id' => 1,
-            'name' => 'Moka South Jakarta',
-            'slug' => 'moka-south-jakarta',
-            'address' => 'Jl. Senopati No. 45, Jakarta Selatan',
-            'phone' => '021-654321',
-        ]);
-
-        // 3. Users
+        // 2. Create Owner User first to satisfy foreign key in outlets
         $owner = User::create([
             'name' => 'Budi Owner',
             'email' => 'owner@moka.com',
@@ -47,10 +30,24 @@ class DatabaseSeeder extends Seeder
         ]);
         $owner->assignRole($ownerRole);
 
-        // Assign owner_id to outlets
-        $outlet1->update(['owner_id' => $owner->id]);
-        $outlet2->update(['owner_id' => $owner->id]);
+        // 3. Outlets
+        $outlet1 = Outlet::create([
+            'owner_id' => $owner->id,
+            'name' => 'Moka Central Jakarta',
+            'slug' => 'moka-central-jakarta',
+            'address' => 'Jl. Sudirman No. 123, Jakarta Pusat',
+            'phone' => '021-123456',
+        ]);
 
+        $outlet2 = Outlet::create([
+            'owner_id' => $owner->id,
+            'name' => 'Moka South Jakarta',
+            'slug' => 'moka-south-jakarta',
+            'address' => 'Jl. Senopati No. 45, Jakarta Selatan',
+            'phone' => '021-654321',
+        ]);
+
+        // 4. Additional Users
         $manager = User::create([
             'name' => 'Siti Manager',
             'email' => 'manager@moka.com',
@@ -67,12 +64,12 @@ class DatabaseSeeder extends Seeder
         ]);
         $cashier->assignRole($cashierRole);
 
-        // 4. Categories
+        // 5. Categories
         $coffee = Category::create(['name' => 'Coffee', 'slug' => 'coffee']);
         $pastry = Category::create(['name' => 'Pastry', 'slug' => 'pastry']);
         $nonCoffee = Category::create(['name' => 'Non-Coffee', 'slug' => 'non-coffee']);
 
-        // 5. Products
+        // 6. Products
         $products = [
             [
                 'category_id' => $coffee->id,
@@ -127,13 +124,13 @@ class DatabaseSeeder extends Seeder
                 'low_stock_threshold' => 5,
             ]);
 
-            // Assign to Outlet 2 (with different price/stock)
+            // Assign to Outlet 2
             OutletProduct::create([
                 'outlet_id' => $outlet2->id,
                 'product_id' => $product->id,
                 'stock' => 30,
                 'cost_price' => $pData['cost'],
-                'selling_price' => $pData['price'] + 2000, // Slightly more expensive in south jakarta
+                'selling_price' => $pData['price'] + 2000,
                 'low_stock_threshold' => 5,
             ]);
         }
